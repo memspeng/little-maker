@@ -1,3 +1,4 @@
+import { pythonPunctuationError } from '../punctuation';
 import { useEffect, useRef, useState } from 'react';
 import { Editor } from '../Editor';
 import { lessons } from './lessons';
@@ -27,6 +28,8 @@ const labels = { ready:'示例画面', loading:'正在启动 Python…', live:'�
 type Mode = keyof typeof labels;
 
 function explain(error: string) {
+  const punctuation = pythonPunctuationError(error);
+  if (punctuation) return punctuation;
   const match = [...error.matchAll(/星星收集者\.py["']?, line (\d+)/g)].at(-1);
   const line = match ? '第 ' + match[1] + ' 行附近，' : '';
   const detail = error.trim().split('\n').at(-1) || '';

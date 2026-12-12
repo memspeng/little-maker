@@ -1,3 +1,4 @@
+import { pythonPunctuationError } from './punctuation';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Editor } from './Editor';
@@ -22,6 +23,8 @@ function readSave(unit = catalog[0], language: Language = 'python'): Save {
   return initial;
 }
 function friendlyError(error: string, language: Language) {
+  const punctuation = language === 'python' && pythonPunctuationError(error);
+  if (punctuation) return punctuation;
   if (error.includes('编译器')) return error;
   if (error.includes('超时')) return '程序还没有结束。检查循环条件，以及每次循环中变量有没有变化。';
   if (language === 'cpp') return '检查原始信息中的行号。常见原因包括漏掉分号、括号不配对、变量没有声明，以及输入数据不足。';
