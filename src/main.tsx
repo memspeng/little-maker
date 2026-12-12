@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { EditorView, basicSetup } from 'codemirror';
-import { EditorState } from '@codemirror/state';
-import { python } from '@codemirror/lang-python';
-import { cpp } from '@codemirror/lang-cpp';
+import { Editor } from './Editor';
+import { GameStudio } from './game/GameStudio';
 import { catalog, languageName, type Language, type Unit } from './catalog';
 import { normalized, runCpp, runPython, type RunResult } from './runtime';
 import './style.css';
@@ -22,20 +20,6 @@ function readSave(unit = catalog[0], language: Language = 'python'): Save {
     }
   } catch { /* A malformed save must not prevent opening the app. */ }
   return initial;
-}
-function Editor({ code, language, onChange }: { code: string; language: Language; onChange: (code: string) => void }) {
-  const host = useRef<HTMLDivElement>(null);
-  const view = useRef<EditorView | null>(null);
-  const callback = useRef(onChange); callback.current = onChange;
-  useEffect(() => {
-    view.current = new EditorView({ parent: host.current!, state: EditorState.create({ doc: code, extensions: [basicSetup, language === 'python' ? python() : cpp(), EditorView.lineWrapping, EditorView.contentAttributes.of({ 'aria-label': `${languageName(language)} 代码编辑器` }), EditorView.updateListener.of(update => { if (update.docChanged) callback.current(update.state.doc.toString()); })] }) });
-    return () => view.current?.destroy();
-  }, [language]);
-  useEffect(() => {
-    const editor = view.current;
-    if (editor && editor.state.doc.toString() !== code) editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: code } });
-  }, [code]);
-  return <div className="editor" ref={host} />;
 }
 function friendlyError(error: string, language: Language) {
   if (error.includes('编译器')) return error;
@@ -165,7 +149,7 @@ function App() {
     } catch { setCompilerInfo('无法连接本地编译服务，请使用启动脚本运行。'); }
   };
   return <div className="app">
-    <header><div className="brand"><span className="logo">✳</span><div><strong>小小造物室</strong><small>把一个想法，变成自己的作品</small></div></div><button className="library-button" onClick={() => setLibrary(true)}>项目与题库</button><span className={storageError ? 'save-error' : 'saved'}>{storageError ? '保存失败，请导出代码备份' : '● 已保存在这台电脑'}</span><button onClick={download}>导出 .{ext}</button></header>
+    <header><div className="brand"><span className="logo">✳</span><div><strong>小小造物室</strong><small>把一个想法，变成自己的作品</small></div></div><a className="game-link" href="#stars">★ 星星收集者</a><button className="library-button" onClick={() => setLibrary(true)}>项目与题库</button><span className={storageError ? 'save-error' : 'saved'}>{storageError ? '保存失败，请导出代码备份' : '● 已保存在这台电脑'}</span><button onClick={download}>导出 .{ext}</button></header>
     <main>
       <section className="project-heading"><div><div className="eyebrow">{languageName(language).toUpperCase()} 实验室 / {isProblem ? '竞赛入门' : '创作项目'}</div><input aria-label="作品名称" className="project-title" maxLength={40} value={save.title} onChange={e => setSave(s => ({ ...s, title: e.target.value }))}/><p>{unit.description}</p><div className="language-switch" aria-label="编程语言">{(['python', 'cpp'] as Language[]).map(lang => <button key={lang} disabled={!unit.starters[lang] || busy} className={lang === language ? 'selected' : ''} onClick={() => { if (lang !== language) openUnit(unit, lang); }}>{languageName(lang)}</button>)}<span>每种语言独立保存代码与进度</span></div></div><div className="progress"><strong>{save.completed.length}<span> / {unit.challenges.length}</span></strong><small>{isProblem ? '题目曾通过测试' : '个挑战已完成'}</small></div></section>
       {!isProblem && <nav aria-label="项目挑战">{unit.challenges.map((item, index) => <button key={item.title} className={save.step === index ? 'step active' : 'step'} onClick={() => changeStep(index)}><span>{save.completed.includes(index) ? '✓' : `0${index + 1}`}</span>{unit.id === 'guess' ? ['调整难度', '记录次数', '限制机会', '保护输入', '自由创作'][index] : item.title}</button>)}</nav>}
@@ -184,10 +168,19 @@ function App() {
         </aside>
       </div>
       {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}>知道啦</button></div>}
-      <footer>每次只改一点点，运行看看，再试一次。<span>本地原型 v0.2 · Python + C++ · 暂未接入 AI · 数据保存在当前浏览器</span></footer>
+      <footer>每次只改一点点，运行看看，再试一次。<span>本地原型 v0.3 · Python + C++ · 暂未接入 AI · 数据保存在当前浏览器</span></footer>
     </main>
-    {library && <div className="modal-backdrop"><section className="modal library-modal" role="dialog" aria-modal="true" aria-label="项目与题库"><div className="panel-heading"><h2>挑一个想做的挑战</h2><button onClick={() => setLibrary(false)}>关闭</button></div><p>建议先做项目，再挑战算法题；B、C 组会引入新知识，可以慢慢来。</p><div className="library-tabs"><button className={libraryTab === 'project' ? 'primary' : ''} onClick={() => setLibraryTab('project')}>创作项目 · 5</button><button className={libraryTab === 'problem' ? 'primary' : ''} onClick={() => setLibraryTab('problem')}>算法练习 · 8</button></div>{libraryTab === 'problem' && <p>原创竞赛入门练习，参考常见算法知识点设计，非历年奥赛真题。</p>}<div className="unit-grid">{catalog.filter(item => item.kind === libraryTab).map(item => <article className="unit-card" key={item.id}><span className="tag">{item.level}</span><h3>{item.title}</h3><p>{item.description}</p><div>{(['python', 'cpp'] as Language[]).filter(lang => item.starters[lang]).map(lang => <button key={lang} onClick={() => openUnit(item, lang)}>{languageName(lang)} 开始</button>)}</div></article>)}</div></section></div>}
+    {library && <div className="modal-backdrop"><section className="modal library-modal" role="dialog" aria-modal="true" aria-label="项目与题库"><div className="panel-heading"><h2>挑一个想做的挑战</h2><button onClick={() => setLibrary(false)}>关闭</button></div><p>建议先做项目，再挑战算法题；B、C 组会引入新知识，可以慢慢来。</p><div className="library-tabs"><button className={libraryTab === 'project' ? 'primary' : ''} onClick={() => setLibraryTab('project')}>创作项目 · 6</button><button className={libraryTab === 'problem' ? 'primary' : ''} onClick={() => setLibraryTab('problem')}>算法练习 · 8</button></div>{libraryTab === 'problem' && <p>原创竞赛入门练习，参考常见算法知识点设计，非历年奥赛真题。</p>}<div className="unit-grid">{libraryTab === 'project' && <article className="unit-card game-tile"><span className="tag">游戏 · 10 个任务</span><h3>星星收集者</h3><p>用 Python 让小狐狸跑起来，在草地上收集星星。</p><a className="game-link" href="#stars">进入游戏创作室</a></article>}{catalog.filter(item => item.kind === libraryTab).map(item => <article className="unit-card" key={item.id}><span className="tag">{item.level}</span><h3>{item.title}</h3><p>{item.description}</p><div>{(['python', 'cpp'] as Language[]).filter(lang => item.starters[lang]).map(lang => <button key={lang} onClick={() => openUnit(item, lang)}>{languageName(lang)} 开始</button>)}</div></article>)}</div></section></div>}
     {history && <div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-label="版本记录"><div className="panel-heading"><h2>版本记录</h2><button onClick={() => setHistory(false)}>关闭</button></div><p>当前项目、当前语言独立保存。每次运行前保存快照，最多保留 20 份。恢复前会保留当前代码。</p>{save.versions.length === 0 && <p>还没有快照，运行一次作品就会自动保存。</p>}<div className="versions">{save.versions.map((version, i) => <div key={i}><span>{version.time}<small>{version.code.split('\n').length} 行代码</small></span><button onClick={() => { setSave(s => ({ ...s, versions: snapshot(s), code: version.code })); setHistory(false); setNotice('已恢复版本，你刚才的代码也保留在版本记录中。'); }}>恢复</button></div>)}</div><button onClick={() => { setSave(s => ({ ...s, versions: snapshot(s), code: unit.starters[language]! })); setHistory(false); setNotice('已载入起始代码，之前的代码保留在版本记录中。'); }}>重新载入起始代码</button></section></div>}
   </div>;
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+function Workshop() {
+  const [game, setGame] = useState(location.hash === '#stars');
+  useEffect(() => {
+    const navigate = () => { setGame(location.hash === '#stars'); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+  return game ? <GameStudio/> : <App/>;
+}
+createRoot(document.getElementById('root')!).render(<Workshop/>);

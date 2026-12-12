@@ -1,0 +1,74 @@
+.game-link,.studio .back{font-size:14px;color:#285b43;text-decoration:none;font-weight:600}
+.game-link{display:inline-block;background:#ffedb6;border:1px solid #efda9e;border-radius:9px;padding:9px 14px}
+.game-link:hover{background:#ffdf8a}
+.game-tile{background:#fff9e9}
+.studio{min-height:100vh;background:#f6f5ed;color:#213f33}
+.studio header{height:64px;padding:0 max(3vw,calc((100vw - 1340px)/2));gap:14px}
+.studio-name{margin-right:auto;border-left:1px solid #d6ddd3;padding-left:16px;font-weight:bold;font-size:15px}
+.studio main{max-width:1400px;padding:0 30px 32px}
+.studio-title,.hud,.controls,.lesson-title,.lesson-actions{display:flex;align-items:center;gap:10px}
+.studio-title{padding:20px 0}
+.star-icon{color:#ffcd42;font-size:32px;text-shadow:0 2px #c88013;-webkit-text-stroke:1px #c88013}
+.studio-title input{font-weight:800;font-size:26px;color:#204637;min-width:0;flex:1;background:none;border:0}
+.journey{display:flex;align-items:center;gap:14px;font-size:13px;color:#4b6b50}
+.journey progress{width:116px;height:9px;appearance:none;border:none;background:#e2e7db;border-radius:8px;overflow:hidden}
+.journey progress::-webkit-progress-bar{background:#e2e7db}
+.journey progress::-webkit-progress-value{background:#569c62;border-radius:8px}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:22px;align-items:start}
+.play-column{display:grid;gap:16px;min-width:0}
+.play-card,.lesson-card,.game-code{background:#fff;border:1px solid #d6e0d4;box-shadow:0 3px 0 #23442d08;border-radius:18px;overflow:hidden}
+.hud{justify-content:space-between;padding:12px 20px;font-size:16px;font-variant-numeric:tabular-nums}
+.hud i{font-style:normal;color:#f7bc2b;-webkit-text-stroke:1px #ce8a14}
+.hud>span{font:13px monospace;color:#5d7668}
+.urgent{color:#a14628}
+.game-stage{position:relative;aspect-ratio:5/3;outline:0;background:#a0d775}
+.meadow,.meadow canvas{width:100%!important;height:100%!important;display:block}
+.game-overlay{position:absolute;inset:0;background:#173b3059;display:grid;place-items:center}
+.game-overlay>div{max-width:86%;background:#fffdf1;padding:22px;border-radius:16px;text-align:center;overflow-wrap:anywhere}
+.game-overlay strong{font-size:22px}
+.preview-badge{position:absolute;left:12px;top:10px;background:#183e30cf;color:#fff;padding:5px 11px;font-size:12px;border-radius:14px}
+.controls{padding:12px 16px;font-size:13px;flex-wrap:wrap}
+.controls [role=status]{font-weight:600;color:#326245;margin-right:auto}
+.controls .keys{color:#587064}
+.controls .primary{padding:10px 18px;font-weight:600;font-size:14px}
+.lesson-card{padding:16px 20px}
+.lesson-card nav{margin:0 0 12px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.lesson-card nav button{background:#f2f4eb;color:#547060;border:none;font-weight:600;padding:7px 0}
+.lesson-card nav .complete{background:#d6eecc}
+.lesson-card nav [aria-current=step]{background:#285b43;color:#fff}
+.lesson-title{justify-content:space-between}
+.lesson-title h2{margin:0;font-size:19px}
+.lesson-title button,.lesson-actions .next{border:none;color:#286948;font-weight:bold}
+.lesson-card p{font-size:14px;line-height:1.7;margin:8px 0 13px}
+.lesson-actions .help{margin-right:auto;background:#fffaea;border-color:#efe0b9;color:#765718}
+.lesson-card .check-line,.lesson-card .feedback{font-size:12px;color:#587362;margin:10px 0 0}
+.clues,.update-note,.game-log{padding:10px 16px;font-size:13px;background:#fff8df}
+.clues{margin-top:12px;border-radius:8px}
+.studio pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;max-height:180px;overflow:auto}
+.game-code .panel-heading{height:49px;padding:0 18px;font-size:14px}
+.game-code .panel-heading>span{font-size:12px;color:#537260}
+.game-code .cm-editor{height:clamp(510px,calc(100vh - 270px),730px);font-size:15px}
+.game-code .cm-scroller{line-height:1.72}
+.game-code .editor-footer{padding:12px 18px;font-size:12px;color:#5a7265}
+.game-code label{color:#2e6548;cursor:pointer;font-weight:bold}
+.studio .game-code{position:sticky;top:12px;min-width:0}
+.game-history{border:0;color:inherit}
+.game-history::backdrop{background:#173b3066}
+@media(max-width:960px){
+  .studio main{padding:0 14px 20px}
+  .studio-grid{gap:12px}
+  .controls .keys{display:none}
+  .lesson-card{padding:12px}
+  .game-code .cm-editor{font-size:13px}
+}
+@media(max-width:760px){
+  .studio-grid{grid-template-columns:1fr}
+  .studio .game-code{position:static}
+  .studio header,header:has(.game-link){flex-wrap:wrap;gap:7px;height:auto;padding:10px}
+  .studio-name,.journey progress{display:none}
+  .studio .back{margin-right:auto}
+  .studio-title input{font-size:20px}
+  .studio-title{padding:12px 0}
+  .game-link{padding:7px;font-size:12px}
+  .game-code .cm-editor{height:430px}
+}

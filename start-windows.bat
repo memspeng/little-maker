@@ -7,7 +7,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist node_modules call npm ci
+if not exist node_modules\phaser call npm ci
 if errorlevel 1 goto failed
 if not exist public\python\stdlib.data call npm ci
 if errorlevel 1 goto failed
